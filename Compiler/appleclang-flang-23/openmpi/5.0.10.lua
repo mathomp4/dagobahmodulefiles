@@ -1,0 +1,68 @@
+--[[
+
+NOTE1: Added new OMPI_MCA flag from https://github.com/open-mpi/ompi/issues/8350
+
+NOTE2: Added the hwloc, libevent, and pmix line as Open MPI 5 seems to need these and
+       even if Brew can provide them (like libevent), it doesn't seem to find them
+
+This was built using:
+
+ml appleclang-flang/23
+
+mkdir build-appleclang-flang-23 && cd build-appleclang-flang-23
+
+../configure --disable-wrapper-rpath --disable-wrapper-runpath \
+  CC=clang CXX=clang++ FC=flang-23 \
+  --with-hwloc=internal --with-libevent=internal --with-pmix=internal \
+  --prefix=$HOME/installed/Compiler/appleclang-flang-23/openmpi/5.0.10 |& tee configure.appleclang-flang-23.log
+
+mv config.log config.appleclang-flang-23.log
+
+flang-23 does not understand macOS linker flags (-framework, -compatibility_version,
+-current_version) and fails when used as the linker driver for shared libraries.
+libtool bakes the FC compiler (flang-23) in as the linker for the FC tag at configure
+time, so we patch it before the build to use clang instead, which correctly forwards
+these flags to the Apple linker (ld).
+
+sed -i.bak '/### BEGIN LIBTOOL TAG CONFIG: FC/,/### END LIBTOOL TAG CONFIG: FC/ s/^CC="[^"]*"/CC="clang"/' libtool
+
+make -j6 |& tee make.appleclang-flang-23.log
+make install |& tee makeinstall.appleclang-flang-23.log
+make check |& tee makecheck.appleclang-flang-23.log
+
+--]]
+
+family("MPI")
+prereq("appleclang-flang/23")
+
+local compilername = "appleclang-flang-23"
+
+local version = "5.0.10"
+local compiler = pathJoin("Compiler",compilername)
+local homedir = os.getenv("HOME")
+local installdir = pathJoin(homedir,"installed")
+local pkgdir = pathJoin(installdir,compiler,"openmpi",version)
+
+-- Setup Modulepath for packages built by this MPI stack
+local mroot = os.getenv("MODULEPATH_ROOT")
+local mdir = pathJoin(mroot,"MPI/appleclang-flang-23",("openmpi-"..version))
+prepend_path("MODULEPATH", mdir)
+
+setenv("OPENMPI",pkgdir)
+setenv("MPIHOME",pkgdir)
+setenv("MPI_HOME",pkgdir)
+
+-- OpenMPI has a bug on macOS that requires a short TMPDIR (if it's
+-- too long, mpirun fails)
+setenv("TMPDIR","/tmp")
+
+prepend_path("PATH",pathJoin(pkgdir,"bin"))
+prepend_path("LD_LIBRARY_PATH",pathJoin(pkgdir,"lib"))
+prepend_path("DYLD_LIBRARY_PATH",pathJoin(pkgdir,"lib"))
+prepend_path("LIBRARY_PATH",pathJoin(pkgdir,"lib"))
+prepend_path("INCLUDE",pathJoin(pkgdir,"include"))
+prepend_path("MANPATH",pathJoin(pkgdir,"share/man"))
+
+-- setenv("OMPI_MCA_btl_tcp_if_include","lo0")
+setenv("OMPI_MCA_io","romio321")
+setenv("OMPI_MCA_btl","^tcp")

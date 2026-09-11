@@ -2,9 +2,9 @@
 
 This was built using:
 
-wget https://www.mpich.org/static/downloads/4.3.2/mpich-4.3.2.tar.gz
-tar -xf mpich-4.3.2.tar.gz
-cd mpich-4.3.2
+wget https://www.mpich.org/static/downloads/5.0.1/mpich-5.0.1.tar.gz
+tar -xf mpich-5.0.1.tar.gz
+cd mpich-5.0.1
 
 ml nag/7.2.43
 
@@ -15,7 +15,7 @@ export FI_PROVIDER=tcp
 ../configure \
   CC=clang CXX=clang++ FC=nagfor \
   MPICHLIB_FFLAGS='-mismatch -fpp' MPICHLIB_FCFLAGS='-mismatch -fpp' --enable-f08 \
-  --prefix=$HOME/installed/Compiler/nag-7.2.43/mpich/4.3.2 |& tee configure.nag-7.2.43.log
+  --prefix=$HOME/installed/Compiler/nag-7.2.43/mpich/5.0.1 |& tee configure.nag-7.2.43.log
 
 mv config.log config.nag-7.2.43.log
 make -j6 |& tee make.nag-7.2.43.log
@@ -29,7 +29,7 @@ prereq("nag/7.2.43")
 
 local compilername = "nag-7.2.43"
 
-local version = "4.3.2"
+local version = "5.0.1"
 local compiler = pathJoin("Compiler",compilername)
 local homedir = os.getenv("HOME")
 local installdir = pathJoin(homedir,"installed")

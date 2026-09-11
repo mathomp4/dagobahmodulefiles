@@ -7,34 +7,26 @@ NOTE2: Added the hwloc, libevent, and pmix line as Open MPI 5 seems to need thes
 
 This was built using:
 
-ml appleclang-flang/22
+ml clang-gfortran/16
 
-mkdir build-appleclang-flang-22 && cd build-appleclang-flang-22
+mkdir build-clang-gfortran-16 && cd build-clang-gfortran-16
 
 ../configure --disable-wrapper-rpath --disable-wrapper-runpath \
-  CC=clang CXX=clang++ FC=flang-22 \
+  CC=clang CXX=clang++ FC=gfortran-16 \
   --with-hwloc=internal --with-libevent=internal --with-pmix=internal \
-  --prefix=$HOME/installed/Compiler/appleclang-flang-22/openmpi/5.0.10 |& tee configure.appleclang-flang-22.log
+  --prefix=$HOME/installed/Compiler/clang-gfortran-16/openmpi/5.0.10 |& tee configure.clang-gfortran-16.log
 
-mv config.log config.appleclang-flang-22.log
-make -j6 |& tee make.appleclang-flang-22.log
-
--- flang-22 does not understand macOS linker flags (-framework, -compatibility_version,
--- -current_version) and fails when used as the linker driver for shared libraries.
--- libtool bakes the FC compiler (flang-22) in as the linker for the FC tag at configure
--- time, so we patch it after the build to use clang instead, which correctly forwards
--- these flags to the Apple linker (ld).
-sed -i.bak '/### BEGIN LIBTOOL TAG CONFIG: FC/,/### END LIBTOOL TAG CONFIG: FC/ s/^CC="[^"]*"/CC="clang"/' libtool
-
-make install |& tee makeinstall.appleclang-flang-22.log
-make check |& tee makecheck.appleclang-flang-22.log
+mv config.log config.clang-gfortran-16.log
+make -j6 |& tee make.clang-gfortran-16.log
+make install |& tee makeinstall.clang-gfortran-16.log
+make check |& tee makecheck.clang-gfortran-16.log
 
 --]]
 
 family("MPI")
-prereq("appleclang-flang/22")
+prereq("clang-gfortran/16")
 
-local compilername = "appleclang-flang-22"
+local compilername = "clang-gfortran-16"
 
 local version = "5.0.10"
 local compiler = pathJoin("Compiler",compilername)
@@ -44,7 +36,7 @@ local pkgdir = pathJoin(installdir,compiler,"openmpi",version)
 
 -- Setup Modulepath for packages built by this MPI stack
 local mroot = os.getenv("MODULEPATH_ROOT")
-local mdir = pathJoin(mroot,"MPI/appleclang-flang-22",("openmpi-"..version))
+local mdir = pathJoin(mroot,"MPI/clang-gfortran-16",("openmpi-"..version))
 prepend_path("MODULEPATH", mdir)
 
 setenv("OPENMPI",pkgdir)

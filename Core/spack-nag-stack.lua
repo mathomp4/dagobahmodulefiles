@@ -22,3 +22,6 @@ prepend_path("MODULEPATH", pathJoin(spack_root, "openmpi/5.0.7/apple-clang/21.0.
 load("stack-nag/7.2.7243")
 load("stack-openmpi/5.0.7")
 load("geos-gcm-env/11.10.0-debug")
+
+local homedir = os.getenv("HOME")
+setenv("LOCAL_REGRESSION_DATA_DIR", pathJoin(homedir, "ModelData/regression-data"))
