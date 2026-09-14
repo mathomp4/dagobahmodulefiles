@@ -6,9 +6,9 @@ git clone -j 4 --recurse-submodules -b v9.13.0 https://github.com/GEOS-ESM/ESMA-
 
 This was built using:
 
-ml nag/7.2.43 mpich/5.0.1
+ml nag/7.2.43 mpich/5.0.2rc1
 
-make -j6 install ESMF_COMM=mpich ESMF_COMPILER=nagclang prefix=$HOME/installed/MPI/nag-7.2.43/mpich-5.0.1/Baselibs/9.13.0/Darwin |& tee makeinstall.nag-7.2.43_mpich-5.0.1.log
+make -j6 install ESMF_COMM=mpich ESMF_COMPILER=nagclang prefix=$HOME/installed/MPI/nag-7.2.43/mpich-5.0.2rc1/Baselibs/9.13.0/Darwin |& tee makeinstall.nag-7.2.43_mpich-5.0.2rc1.log
 
 NOTE: To build curl on Parcel, I had to do:
 
@@ -31,10 +31,10 @@ as udunits2 needs makeinfo.
 --]]
 
 family("Baselibs")
-prereq("nag/7.2.43", "mpich/5.0.1")
+prereq("nag/7.2.43", "mpich/5.0.2rc1")
 
 local compilername = "nag-7.2.43"
-local mpiname = "mpich-5.0.1"
+local mpiname = "mpich-5.0.2rc1"
 
 local version = myModuleVersion()
 local pathdir = pathJoin("MPI",compilername,mpiname)
