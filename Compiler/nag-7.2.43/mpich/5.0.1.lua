@@ -10,8 +10,6 @@ ml nag/7.2.43
 
 mkdir build-nag-7.2.43 && cd build-nag-7.2.43
 
-export FI_PROVIDER=tcp
-
 ../configure \
   CC=clang CXX=clang++ FC=nagfor \
   MPICHLIB_FFLAGS='-mismatch -fpp' MPICHLIB_FCFLAGS='-mismatch -fpp' --enable-f08 \
@@ -51,4 +49,6 @@ prepend_path("LIBRARY_PATH",pathJoin(pkgdir,"lib"))
 prepend_path("INCLUDE",pathJoin(pkgdir,"include"))
 prepend_path("MANPATH",pathJoin(pkgdir,"share/man"))
 
-setenv("FI_PROVIDER","tcp")
+-- Use libfabric's sockets provider at runtime.  The tcp provider can abort
+-- during MPI_Finalize on macOS (fabricclose reports the selected NIC busy).
+setenv("FI_PROVIDER","sockets")
