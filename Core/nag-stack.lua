@@ -3,8 +3,8 @@ family("stack")
 
 load("GEOSpyD")
 load("nag")
-load("openmpi")
--- load("mpich")
+-- load("openmpi")
+load("mpich")
 load("Baselibs")
 
 local homedir = os.getenv("HOME")
