@@ -25,32 +25,28 @@ inside the configure script
 NOTE2: Added the hwloc, libevent, and pmix line as Open MPI 5 seems to need these and
        even if Brew can provide them (like libevent), it doesn't seem to find them
 
-NOTE3: We have to set --enable-mpi-fortran=usempi because nagfor has an
-       issue with the ignore tkr style Open MPI uses for mpi_f08 support
-
 This was built using:
 
-ml nag/7.2.54
+ml nag/7.2.43
 
-mkdir build-nag-7.2.54 && cd build-nag-7.2.54
+mkdir build-nag-7.2.43 && cd build-nag-7.2.43
 
 ../configure --disable-wrapper-rpath --disable-wrapper-runpath \
-  CC=clang CXX=clang++ FC=nagfor \
+  CC=clang CXX=clang++ FC=nagfor FCFLAGS='-mismatch' FFLAGS='-mismatch' \
   --with-hwloc=internal --with-libevent=internal --with-pmix=internal \
-  --enable-mpi-fortran=usempi \
-  --prefix=$HOME/installed/Compiler/nag-7.2.54/openmpi/6.0.0rc2 |& tee configure.nag-7.2.54.log
+  --prefix=$HOME/installed/Compiler/nag-7.2.43/openmpi/6.0.0rc2 |& tee configure.nag-7.2.43.log
 
-mv config.log config.nag-7.2.54.log
-make -j6 |& tee make.nag-7.2.54.log
-make install |& tee makeinstall.nag-7.2.54.log
-make check |& tee makecheck.nag-7.2.54.log
+mv config.log config.nag-7.2.43.log
+make -j6 |& tee make.nag-7.2.43.log
+make install |& tee makeinstall.nag-7.2.43.log
+make check |& tee makecheck.nag-7.2.43.log
 
 --]]
 
 family("MPI")
-prereq("nag/7.2.54")
+prereq("nag/7.2.43")
 
-local compilername = "nag-7.2.54"
+local compilername = "nag-7.2.43"
 
 local version = "6.0.0rc2"
 local compiler = pathJoin("Compiler",compilername)
@@ -60,7 +56,7 @@ local pkgdir = pathJoin(installdir,compiler,"openmpi",version)
 
 -- Setup Modulepath for packages built by this MPI stack
 local mroot = os.getenv("MODULEPATH_ROOT")
-local mdir = pathJoin(mroot,"MPI/nag-7.2.54",("openmpi-"..version))
+local mdir = pathJoin(mroot,"MPI/nag-7.2.43",("openmpi-"..version))
 prepend_path("MODULEPATH", mdir)
 
 setenv("OPENMPI",pkgdir)
